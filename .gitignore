@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.openai/hosting.json
+.env*
+.dev.vars*
+.wrangler/
+*.log
+*.pem
+*.key
+*.sqlite*
+*.db

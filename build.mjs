@@ -1,0 +1,10 @@
+import fs from 'node:fs'
+const read=p=>fs.readFileSync('worker/'+p,'utf8')
+const quiz=read('quiz.html').replace('<div class="row tools">','<div class="row tools"><button id="logout" onclick="endLogin()">Log out</button>').replace('</style>','@media(max-width:515px){.bar:has(.homenav) .brand{display:none}.bar:has(.homenav) .tools{width:100%;justify-content:space-between}}@media(max-width:390px){.brand .logo{display:none}.brand{font-size:14px}}</style>').replace('</script>',()=>read('session.js')+'</script>')
+if(!quiz.includes('id="logout"'))throw Error('Missing logout')
+for(const page of [quiz,read('login.html')])new Function(page.split('<script>')[1].split('</script>')[0])
+fs.mkdirSync('dist/server',{recursive:true})
+fs.mkdirSync('dist/.openai',{recursive:true})
+fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
+fs.cpSync('drizzle','dist/drizzle',{recursive:true})
+fs.writeFileSync('dist/server/index.js',read('gate.mjs')+'\nconst LOGIN='+JSON.stringify(read('login.html'))+';\nconst QUIZ='+JSON.stringify(quiz)+';')
