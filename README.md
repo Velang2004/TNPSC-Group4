@@ -25,7 +25,7 @@ Set these once in Vercel Project Settings → Environment Variables for Producti
 - TWILIO_API_KEY_SECRET is the secret for that API key.
 - TWILIO_VERIFY_SERVICE_SID begins with VA. Use a Twilio Verify service in the same account with six-digit SMS codes.
 
-Both / and /setup display the mobile login. Only the server contacts Twilio. Trial accounts may require recipient verification. SMS charges may apply. Changing the configured credentials or phone invalidates existing sessions.
+Both / and /setup display the mobile login. The former setup key has no role in this version. Indian mobile numbers can be entered as ten digits or with the +91 prefix. Only the server contacts Twilio. Trial accounts may require recipient verification. SMS charges may apply. Changing the configured credentials or phone invalidates existing sessions.
 
 ## Vercel
 
