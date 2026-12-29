@@ -19,7 +19,7 @@ async function visit(path,body,owner=false,cookie=''){
  return res
 }
 const service='VA'+'1'.repeat(32),phone='+12025550101',credentials={phone,sid:'SK'+'1'.repeat(32),secret:'a'.repeat(32)}
-global.fetch=async url=>Response.json(url.endsWith('Services')?{sid:service}:url.endsWith('Verifications')?{sid:'VE'+'1'.repeat(32),status:'pending'}:{status:'approved',service_sid:service,to:phone})
+global.fetch=async url=>Response.json(url.endsWith('Services')?{sid:service}:url.endsWith('Verifications')?{sid:'VE'+'1'.repeat(32),status:'pending',to:phone,service_sid:service}:{status:'approved',service_sid:service,to:phone})
 Object.assign(env,{OWNER_PHONE:phone,TWILIO_API_KEY_SID:credentials.sid,TWILIO_API_KEY_SECRET:credentials.secret,TWILIO_VERIFY_SERVICE_SID:service})
 assert.equal((await visit('/auth/setup',credentials)).status,404)
 const send=await visit('/auth/send',{phone})

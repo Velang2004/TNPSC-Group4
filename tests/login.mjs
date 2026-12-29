@@ -5,12 +5,14 @@ import app from '../dist/server/index.js'
 const d=new DatabaseSync(':memory:')
 d.exec(fs.readFileSync('drizzle/0000_login.sql','utf8'))
 const env={DB:{prepare:sql=>({bind:(...p)=>({first:()=>d.prepare(sql).get(...p),run:()=>d.prepare(sql).run(...p)})})}}
-const base='https://site.example',phone='+12025550101',service='VA'+'a'.repeat(32),sid='SK'+'b'.repeat(32),secret='s'.repeat(32)
+const base='https://site.example',phone='+91'+'9'.repeat(10),service='VA'+'a'.repeat(32),sid='SK'+'b'.repeat(32),secret='s'.repeat(32)
 let calls=0
 global.fetch=async(url,init)=>{
  calls++
  assert.equal(init.headers.Authorization,'Basic '+btoa(sid+':'+secret))
- if(url.endsWith('Verifications')){assert.equal(init.body.get('To'),phone);return Response.json({sid:'VE'+'a'.repeat(32),status:'pending'})}
+ assert(url.startsWith('https://verify.twilio.com/v2/Services/'+service+'/'))
+ if(url.endsWith('Verifications')){assert.equal(init.body.get('Channel'),'sms');assert.equal(init.body.get('To'),phone);return Response.json({sid:'VE'+'a'.repeat(32),status:'pending',to:phone,service_sid:service})}
+ assert.equal(init.body.get('VerificationSid'),'VE'+'a'.repeat(32))
  return Response.json({status:init.body.get('Code')==='123456'?'approved':'pending',to:phone,service_sid:service})
 }
 async function go(path,expected,body,cookie='',origin=base){
@@ -33,7 +35,8 @@ Object.assign(env,{OWNER_PHONE:phone,TWILIO_API_KEY_SID:sid,TWILIO_API_KEY_SECRE
 await go('/auth/send',403,{phone},'','https://bad.invalid')
 await go('/auth/send',403,{phone:'+12025550102'})
 assert.equal(calls,0)
-const [,c]=await go('/auth/send',200,{phone})
+const [,c]=await go('/auth/send',200,{phone:phone.slice(3)})
+await go('/auth/check',400,{code:['123456']},c)
 await go('/auth/send',429,{phone})
 await go('/auth/check',401,{code:'234567'},c)
 const [,session]=await go('/auth/check',200,{code:'123456'},c)
