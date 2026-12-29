@@ -13,7 +13,12 @@ export default {
    url.search=''
    const req=new Request(url,request)
    DB=await openState(schema)
-   return await worker.fetch(req,{DB,SETUP_HASH:process.env.SETUP_HASH?.trim(),CONFIG_KEY:process.env.CONFIG_KEY?.trim(),VERCEL:true})
+   return await worker.fetch(req,{DB,
+    OWNER_PHONE:process.env.OWNER_PHONE,
+    TWILIO_API_KEY_SID:process.env.TWILIO_API_KEY_SID,
+    TWILIO_API_KEY_SECRET:process.env.TWILIO_API_KEY_SECRET,
+    TWILIO_VERIFY_SERVICE_SID:process.env.TWILIO_VERIFY_SERVICE_SID
+   })
   }catch{
    return new Response('Sign-in temporarily unavailable.',{status:503,headers:{'Cache-Control':'private, no-store'}})
   }finally{DB?.close()}

@@ -1,34 +1,18 @@
 <!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · TNPSC Group4</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#19365c,transparent 65%),#081321;color:#eef5ff;font:16px/1.55 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:16px}main{width:min(100%,440px);min-width:0}header{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;margin:10px 0 24px}header span{background:#7ce8c6;color:#082b2b;border-radius:12px;padding:7px;font:bold 22px Georgia}section{border:1px solid #324b68;padding:clamp(18px,5vw,30px);border-radius:22px;background:#101f33;box-shadow:0 24px 70px #0003}h1{font-size:26px;letter-spacing:-.7px;margin:9px 0}p,small{color:#bdcde2;margin:8px 0 16px}small{display:block;font-size:14px}b,a{color:#80edcd}b{font-size:13px;letter-spacing:1.4px}label{display:block;margin:14px 0;font-weight:600}input,button,.cta{font:inherit;width:100%;border-radius:11px;min-height:50px;padding:12px;border:1px solid #506988}input{margin-top:6px;background:#071526;color:white}button,.cta{display:block;text-align:center;text-decoration:none;border:0;background:#80edcd;color:#092937;cursor:pointer;font-weight:700}button:disabled{opacity:.6}#retry{color:#accaff;background:transparent}#status{color:#ffadbb;margin-top:12px}#status:empty,[hidden]{display:none}#code{font-size:24px;letter-spacing:6px;text-align:center}footer{margin:18px 0;color:#a6bad6;font-size:14px;text-align:center}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #92bdff;outline-offset:2px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#19365c,transparent 65%),#081321;color:#eef5ff;font:16px/1.55 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:16px}main{width:min(100%,440px);min-width:0}header{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;margin:10px 0 24px}header span{background:#7ce8c6;color:#082b2b;border-radius:12px;padding:7px;font:bold 22px Georgia}section{border:1px solid #324b68;padding:clamp(18px,5vw,30px);border-radius:22px;background:#101f33;box-shadow:0 24px 70px #0003}h1{font-size:26px;letter-spacing:-.7px;margin:9px 0}p,small{color:#bdcde2;margin:8px 0 16px}small{display:block;font-size:14px}b,a{color:#80edcd}b{font-size:13px;letter-spacing:1.4px}label{display:block;margin:14px 0;font-weight:600}input,button,.cta{font:inherit;width:100%;border-radius:11px;min-height:50px;padding:12px;border:1px solid #506988}input{margin-top:6px;background:#071526;color:white}button,.cta{display:block;text-align:center;text-decoration:none;border:0;background:#80edcd;color:#092937;cursor:pointer;font-weight:700}button:disabled{opacity:.6}#retry,#change{color:#accaff;background:transparent}#status{color:#ffadbb;margin-top:12px}#status:empty,[hidden]{display:none}#code{font-size:24px;letter-spacing:6px;text-align:center}footer{margin:18px 0;color:#a6bad6;font-size:14px;text-align:center}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #92bdff;outline-offset:2px}
 </style>
 <main><header><span>IV</span>TNPSC Group4</header><section>
 <b>PRIVATE PRACTICE · 2027</b><h1 id="title">Mobile login</h1>
 <p id="desc">Only the registered mobile number can receive a sign-in code.</p>
-<a hidden id="setup" class="cta" href="/setup" target="_top">Owner setup with ChatGPT</a>
-<form hidden id="phoneForm">
-<div id="keys" hidden><small>Sign in to the <a href="https://console.twilio.com/" target="_blank" rel="noopener">Twilio Console</a> and create a dedicated Standard API key. For a trial, verify your own phone in Twilio first.</small>
-<label>API key SID<input id="sid" placeholder="SK…" autocomplete="off" spellcheck="false"></label>
-<label>API key secret<input type="password" id="secret" autocomplete="off"></label>
-<small>Setup creates a Twilio Verify service and saves your credentials and number encrypted on the server. Twilio may charge for SMS and verification.</small></div>
+<form id="phoneForm">
 <label>Mobile number · கைபேசி எண்<input type="tel" id="phone" autocomplete="tel" required placeholder="+91 98765 43210" maxlength="24"></label>
 <button id="send">Send OTP</button></form>
 <form hidden id="codeForm"><label>SMS code · ஒருமுறை கடவுச்சொல்<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6"></label>
 <button>Verify and sign in</button><button id="retry" type="button">Send again</button></form>
-<div id="status" role="alert"></div></section><footer>தமிழ்நாடு அரசுப் பணித் தேர்வு பயிற்சி</footer></main>
+<button type="button" hidden id="change">Change number</button><div id="status" role="alert"></div></section><footer>தமிழ்நாடு அரசுப் பணித் தேர்வு பயிற்சி</footer></main>
 <script>
-const mode='__MODE__',el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v
-if(mode==='waiting'){
- txt('title','Private quiz')
- txt('desc','The owner must finish SMS setup before anyone can sign in.')
- el('setup').hidden=false
-}else{
- el('phoneForm').hidden=false
- if(mode==='setup'){
-  txt('title','Connect Twilio Verify');txt('desc','Register your own mobile number. Your first successful code locks this site to that number.')
-  el('keys').hidden=false;el('sid').required=el('secret').required=true;txt('send','Connect and send OTP')
- }
-}
+const el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v
 let busy=false,until=0
 function refresh(){
  const left=Math.max(0,Math.ceil((until-Date.now())/1000))
@@ -46,16 +30,16 @@ async function post(path,values){
  }catch{txt('status','Check your connection and try again.');return false}
  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);refresh()}
 }
-async function send(first){
+async function send(){
  const phone=el('phone').value.trim()
- const setup=first&&mode==='setup'
- if(await post(setup?'setup':'send',setup?{phone,sid:el('sid').value.trim(),secret:el('secret').value.trim()}:{phone})){
-  el('secret').value='';el('phoneForm').hidden=true;el('codeForm').hidden=false
+ if(await post('send',{phone})){
+  el('phoneForm').hidden=true;el('codeForm').hidden=false
   txt('title','Check your messages');txt('desc','Enter the six-digit code sent to •••• '+phone.slice(-4)+'. It expires in 10 minutes.')
-  el('code').value='';el('code').focus();until=Date.now()+60000;refresh()
+  el('change').hidden=false;el('code').value='';el('code').focus();until=Date.now()+60000;refresh()
  }
 }
-el('phoneForm').onsubmit=e=>{e.preventDefault();send(true)}
-el('retry').onclick=()=>send(false)
+el('phoneForm').onsubmit=e=>{e.preventDefault();send()}
+el('change').onclick=()=>{el('change').hidden=true;el('codeForm').hidden=true;el('phoneForm').hidden=false;txt('title','Mobile login');txt('desc','Only the registered mobile number can receive a sign-in code.');txt('status','');el('phone').focus()}
+el('retry').onclick=()=>send()
 el('codeForm').onsubmit=async e=>{e.preventDefault();if(await post('check',{code:el('code').value}))location.replace('/');else el('code').select()}
 </script></html>
