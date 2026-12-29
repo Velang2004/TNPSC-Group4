@@ -1,0 +1,29 @@
+{
+  "framework": null,
+  "buildCommand": "node vercel-build.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{dist/server/index.js,drizzle/0000_login.sql}",
+      "maxDuration": 45
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index?route=home"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/index?route=home"
+    },
+    {
+      "source": "/setup",
+      "destination": "/api/index?route=setup"
+    },
+    {
+      "source": "/auth/:action",
+      "destination": "/api/index?route=auth/:action"
+    }
+  ]
+}

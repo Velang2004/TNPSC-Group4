@@ -28,3 +28,9 @@ Set these secrets in the hosting environment before deployment.
 Visit `/setup` as the owner and connect a dedicated Twilio API key. Verify your phone number by SMS. The first approved verification locks the site to that number. Twilio charges may apply.
 
 Quiz progress stays in each browser. Pushing to GitHub does not redeploy the live site.
+
+## Vercel
+
+Use Node 24 and install dependencies with npm ci. Run node vercel-build.mjs and node tests/vercel.mjs. The Vercel build exposes only public/ and serves protected content from api/index.mjs. Never configure the repository root or worker/ as the static output directory.
+
+Connect a private Vercel Blob store for production authentication state. Set CONFIG_KEY to a random 32-byte base64 value and SETUP_HASH to the base64 SHA-256 digest of a long random owner setup key. Keep the key outside Git. Register via /setup with that key, your mobile number, and a dedicated Twilio API key. The first successful code disables setup. Vercel has separate storage and does not trust ChatGPT identity headers.

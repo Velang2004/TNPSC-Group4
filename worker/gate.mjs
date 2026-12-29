@@ -23,7 +23,9 @@ async function tw(c,path,params){
 }
 async function route(req,env){
  const u=new URL(req.url),path=u.pathname,now=Date.now()
- const owner=!!env.OWNER_EMAIL&&!!req.headers.get('oai-authenticated-user-id')&&req.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.OWNER_EMAIL
+ const owner=env.VERCEL
+  ? !!env.SETUP_HASH && await digest(req.headers.get('x-setup-key')||'')===env.SETUP_HASH
+  : !!env.OWNER_EMAIL&&!!req.headers.get('oai-authenticated-user-id')&&req.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.OWNER_EMAIL
  const db=(sql,...p)=>env.DB.prepare(sql).bind(...p)
  const get=id=>db('SELECT * FROM access_state WHERE id=?',id).first()
  const read=async id=>{let x=await get(id);return x?.until_ms>now?x:null}
@@ -37,6 +39,7 @@ async function route(req,env){
    if(await logged())return page(QUIZ)
    const config=await get('config')
    if(!config||config.attempts===0){
+    if(env.VERCEL)return login(path==='/setup'?'setup':'waiting')
     if(path==='/setup'&&!owner)return resp('',302,{Location:'/signin-with-chatgpt?return_to=%2Fsetup'})
     return login(owner?'setup':'waiting')
    }

@@ -1,0 +1,8 @@
+.env*
+.openai/
+dist/
+node_modules/
+tests/
+*.zip
+*.txt
+!public/robots.txt
